@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Job listings are fetched live in `src/lib/jobs.server.ts` from public job APIs and normalised to the `Job` type in `src/lib/jobs.ts`; never add hard-coded or sample listings. Why: the owner requires real data only.
+- All AI calls go through `@lovable.dev/ai-gateway` in `src/lib/coach.server.ts`, returning `CoachResult` instead of throwing. Why: one place for model choice and error messages.
