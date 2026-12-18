@@ -1,6 +1,6 @@
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, type ErrorComponentProps, useRouter } from "@tanstack/react-router";
-import { ExternalLink, MapPin, RefreshCw, Search, Send } from "lucide-react";
+import { ExternalLink, Banknote, MapPin, RefreshCw, Search, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -8,16 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { SECTOR_NAMES, timeAgo, type Job } from "@/lib/jobs";
-import { getJobsFeed } from "@/lib/jobs.functions";
+import { feedOptions } from "@/lib/jobs-query";
 
 const REFRESH_MS = 120_000;
 const PAGE = 40;
 
-const feedOptions = queryOptions({
-  queryKey: ["jobs-feed"],
-  queryFn: () => getJobsFeed(),
-  staleTime: 60_000,
-});
 
 const searchSchema = z.object({
   q: z.string().optional(),
@@ -86,6 +81,7 @@ const KINDS = [
   ["Startup & scale-up", "Startups & scale-ups"],
   ["Global company", "Global companies"],
   ["direct", "Direct from company pages"],
+  ["salary", "Salary shown"],
 ] as const;
 
 function matches(job: Job, f: { q: string; place: string; level: string; sector: string; kind: string }) {
@@ -95,7 +91,8 @@ function matches(job: Job, f: { q: string; place: string; level: string; sector:
   if (f.level !== "all" && job.level !== f.level) return false;
   if (f.sector !== "all" && job.sector !== f.sector) return false;
   if (f.kind === "direct" && !job.direct) return false;
-  if (f.kind !== "all" && f.kind !== "direct" && job.kind !== f.kind) return false;
+  if (f.kind === "salary" && !job.salary) return false;
+  if (f.kind !== "all" && f.kind !== "direct" && f.kind !== "salary" && job.kind !== f.kind) return false;
   if (f.q) {
     const hay = `${job.title} ${job.company} ${job.location}`.toLowerCase();
     return f.q
@@ -270,6 +267,11 @@ function JobCard({ job, now }: { job: Job; now: number }) {
             <MapPin className="size-3.5" /> {job.location}
           </span>
           <span suppressHydrationWarning>{timeAgo(job.postedAt, now)}</span>
+          {job.salary && (
+            <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+              <Banknote className="size-3.5" /> {job.salary}
+            </span>
+          )}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {job.level === "fresher" && <Tag tone="live">Fresher friendly</Tag>}

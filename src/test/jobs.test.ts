@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyLevel, guessSector, isIndia } from "@/lib/jobs";
+import { classifyLevel, formatSalary, guessSector, isIndia } from "@/lib/jobs";
 
 describe("classifyLevel", () => {
   it("marks intern, graduate and junior titles as fresher", () => {
@@ -30,5 +30,16 @@ describe("guessSector", () => {
     expect(guessSector("Backend Developer")).toBe("Engineering & IT");
     expect(guessSector("Digital Marketing Executive")).toBe("Marketing");
     expect(guessSector("Chef")).toBe("Other");
+  });
+});
+
+describe("formatSalary", () => {
+  it("shows the published range with currency and period", () => {
+    expect(formatSalary(157000, 184000, "USD", "yearly")).toBe("USD 157,000 – 184,000 / year");
+    expect(formatSalary(25, 31, "USD", "hourly")).toBe("USD 25 – 31 / hour");
+  });
+  it("returns null when the source published no pay", () => {
+    expect(formatSalary(null, null, "USD", "annual")).toBeNull();
+    expect(formatSalary(0, 0, null, null)).toBeNull();
   });
 });

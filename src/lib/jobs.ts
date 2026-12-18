@@ -15,6 +15,8 @@ export interface Job {
   level: Level;
   sector: string;
   kind: CompanyKind | null;
+  /** Pay exactly as the source published it, or null when it gave none. */
+  salary: string | null;
 }
 
 export interface SourceStatus {
@@ -84,4 +86,26 @@ export function timeAgo(ms: number | null, now: number): string {
   const days = Math.round(hours / 24);
   if (days < 31) return `${days} d ago`;
   return `${Math.round(days / 30)} mo ago`;
+}
+
+/** Formats the pay a source published; returns null when the source gave no usable figure. */
+export function formatSalary(
+  min: number | null | undefined,
+  max: number | null | undefined,
+  currency: string | null | undefined,
+  period: string | null | undefined,
+): string | null {
+  const low = min && min > 0 ? min : null;
+  const high = max && max > 0 ? max : null;
+  if (!low && !high) return null;
+  const n = (v: number) => v.toLocaleString("en-US");
+  const range = low && high && low !== high ? `${n(low)} – ${n(high)}` : n((low ?? high) as number);
+  const per = /hour/i.test(period ?? "")
+    ? "hour"
+    : /month/i.test(period ?? "")
+      ? "month"
+      : /week/i.test(period ?? "")
+        ? "week"
+        : "year";
+  return `${currency ? `${currency} ` : ""}${range} / ${per}`;
 }

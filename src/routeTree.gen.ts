@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as InterviewRouteImport } from './routes/interview'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as OutreachRouteImport } from './routes/outreach'
+import { Route as ResumeRouteImport } from './routes/resume'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const OutreachRoute = OutreachRouteImport.update({
   path: '/outreach',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
   '/outreach': typeof OutreachRoute
+  '/resume': typeof ResumeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
   '/outreach': typeof OutreachRoute
+  '/resume': typeof ResumeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/interview': typeof InterviewRoute
   '/jobs': typeof JobsRoute
   '/outreach': typeof OutreachRoute
+  '/resume': typeof ResumeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/interview' | '/jobs' | '/outreach'
+  fullPaths: '/' | '/interview' | '/jobs' | '/outreach' | '/resume'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/interview' | '/jobs' | '/outreach'
-  id: '__root__' | '/' | '/interview' | '/jobs' | '/outreach'
+  to: '/' | '/interview' | '/jobs' | '/outreach' | '/resume'
+  id: '__root__' | '/' | '/interview' | '/jobs' | '/outreach' | '/resume'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   InterviewRoute: typeof InterviewRoute
   JobsRoute: typeof JobsRoute
   OutreachRoute: typeof OutreachRoute
+  ResumeRoute: typeof ResumeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OutreachRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   InterviewRoute: InterviewRoute,
   JobsRoute: JobsRoute,
   OutreachRoute: OutreachRoute,
+  ResumeRoute: ResumeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

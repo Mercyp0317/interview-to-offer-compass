@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   classifyLevel,
+  formatSalary,
   guessSector,
   isIndia,
   isRemote,
@@ -73,6 +74,7 @@ function build(
   input: Pick<Job, "id" | "title" | "company" | "location" | "url" | "postedAt" | "source" | "direct" | "kind"> & {
     remote?: boolean;
     hints?: string[];
+    salary?: string | null;
   },
 ): Job {
   return {
@@ -85,6 +87,7 @@ function build(
     source: input.source,
     direct: input.direct,
     kind: input.kind,
+    salary: input.salary ?? null,
     remote: input.remote ?? isRemote(`${input.location} ${input.title}`),
     india: isIndia(input.location),
     level: classifyLevel(input.title, input.hints ?? []),
@@ -183,6 +186,10 @@ const himalayasSchema = z.object({
       pubDate: z.number().nullish(),
       seniority: z.array(z.string()).nullish(),
       locationRestrictions: z.array(z.string()).nullish(),
+      minSalary: z.number().nullish(),
+      maxSalary: z.number().nullish(),
+      currency: z.string().nullish(),
+      salaryPeriod: z.string().nullish(),
     }),
   ),
 });
@@ -208,6 +215,7 @@ async function himalayas(query: string): Promise<Job[]> {
       kind: null,
       remote: true,
       hints: j.seniority ?? [],
+      salary: formatSalary(j.minSalary, j.maxSalary, j.currency, j.salaryPeriod),
     });
     out.push({ ...job, india: job.india || places.includes("India") });
   }
@@ -224,6 +232,10 @@ const jobicySchema = z.object({
       jobGeo: z.string().nullish(),
       jobLevel: z.string().nullish(),
       pubDate: z.string().nullish(),
+      salaryMin: z.number().nullish(),
+      salaryMax: z.number().nullish(),
+      salaryCurrency: z.string().nullish(),
+      salaryPeriod: z.string().nullish(),
     }),
   ),
 });
@@ -243,6 +255,7 @@ async function jobicy(query: string): Promise<Job[]> {
       kind: null,
       remote: true,
       hints: j.jobLevel ? [j.jobLevel] : [],
+      salary: formatSalary(j.salaryMin, j.salaryMax, j.salaryCurrency, j.salaryPeriod),
     }),
   );
 }

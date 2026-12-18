@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 const links = [
   { to: "/jobs", label: "Live jobs" },
+  { to: "/resume", label: "Resume & roles" },
   { to: "/interview", label: "Interview practice" },
   { to: "/outreach", label: "Reach recruiters" },
 ] as const;

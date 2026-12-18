@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, Mic, RadioTower, Send } from "lucide-react";
+import { ArrowRight, Building2, FileText, Mic, RadioTower, Send } from "lucide-react";
 
 const description =
   "Career Spark pulls live openings straight from company career pages and job boards, lets you practise interviews out loud with instant feedback, and helps you reach recruiters.";
@@ -27,6 +27,13 @@ const features = [
     cta: "See live jobs",
   },
   {
+    to: "/resume",
+    icon: FileText,
+    title: "Resume built for you, roles suggested",
+    text: "Upload your old resume or type your details. Get a clean resume to download, the roles that fit you, typical pay and who is hiring.",
+    cta: "Build my resume",
+  },
+  {
     to: "/interview",
     icon: Mic,
     title: "Practise interviews out loud",
@@ -47,6 +54,7 @@ const upgrades = [
   ["A list that goes stale", "A feed that refreshes on its own and shows when each job was posted"],
   ["Only IT fresher roles", "All sectors, freshers and experienced, India, worldwide and remote"],
   ["Reading interview questions", "Speaking your answers and getting scored feedback on each one"],
+  ["Writing a resume from a blank page", "A resume built from your details or old resume, with roles, pay and live openings that fit you"],
   ["Applying and waiting", "Finding the recruiter and sending a ready message the same minute"],
 ] as const;
 
@@ -80,7 +88,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 md:grid-cols-3">
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
         {features.map((f) => (
           <Link
             key={f.to}

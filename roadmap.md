@@ -3,3 +3,5 @@
 - [x] Oral fresher interview practice (spoken questions, recorded answers, AI feedback)
 - [x] Recruiter outreach helper (where to find recruiters, drafted message)
 - [x] Home page explaining what is upgraded and why it is better
+- [x] Resume page: upload a resume or enter details, auto-generate a resume, download it
+- [x] Suggest roles with matching live companies and salary details; show published salary on jobs

@@ -1,5 +1,5 @@
 import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse, transcribeAudio } from "@lovable.dev/ai-gateway";
-import type { CandidateLevel, CoachResult, Feedback, OutreachDraft, Round } from "./coach";
+import type { CandidateLevel, CoachResult, Feedback, OutreachDraft, ResumeResult, Round } from "./coach";
 
 type JsonSchema = Record<string, unknown>;
 
@@ -14,11 +14,32 @@ function failure(error: unknown): { ok: false; error: string } {
   return { ok: false, error: "Something went wrong. Please try again." };
 }
 
-async function askJson(instructions: string, input: string, name: string, schema: JsonSchema): Promise<unknown> {
+interface Attachment {
+  filename: string;
+  dataUrl: string;
+}
+
+async function askJson(
+  instructions: string,
+  input: string,
+  name: string,
+  schema: JsonSchema,
+  attachment?: Attachment,
+): Promise<unknown> {
   const stream = await streamResponse({
     model: "openai/gpt-6-astra",
     instructions,
-    input,
+    input: attachment
+      ? [
+          {
+            role: "user",
+            content: [
+              { type: "input_text", text: input },
+              { type: "input_file", filename: attachment.filename, file_data: attachment.dataUrl },
+            ],
+          },
+        ]
+      : input,
     text: { format: { type: "json_schema", name, schema, strict: true } },
   });
   let text = "";
@@ -123,6 +144,92 @@ export async function transcribe(file: Blob): Promise<CoachResult<string>> {
     const result = await transcribeAudio({ model: "openai/gpt-transcribe", file, language: "en" });
     const text = typeof result === "string" ? result : result.text;
     return { ok: true, data: text.trim() };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+const entry = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    org: { type: "string" },
+    period: { type: "string" },
+    points: strings,
+  },
+  required: ["title", "org", "period", "points"],
+  additionalProperties: false,
+};
+
+export async function buildResume(input: {
+  details: string;
+  targetRole: string;
+  country: string;
+  file: Blob | null;
+  filename: string;
+}): Promise<CoachResult<ResumeResult>> {
+  try {
+    let details = input.details;
+    let attachment: Attachment | undefined;
+    if (input.file) {
+      if (input.file.type === "application/pdf") {
+        const base64 = Buffer.from(await input.file.arrayBuffer()).toString("base64");
+        attachment = { filename: input.filename || "resume.pdf", dataUrl: `data:application/pdf;base64,${base64}` };
+      } else {
+        details += `\n\nUploaded resume text:\n${(await input.file.text()).slice(0, 20000)}`;
+      }
+    }
+    const raw = (await askJson(
+      [
+        "You are a resume writer and career adviser.",
+        "Write a clean one-page resume from the candidate's own information (typed details and/or the attached old resume).",
+        "Hard rule: never invent employers, degrees, dates, numbers, contact details or achievements. Use only what the candidate gave. Where something important is missing, leave it out of the resume and list it in `missing` as a short request. Use an empty string or empty list for anything not given.",
+        "Rewrite the candidate's points as short action-led bullets in simple English. `contact` holds phone, email, city and links exactly as given. For experience and projects, `title` is the job or project title and `org` the employer or context; for education, `title` is the degree and `org` the institution.",
+        "Then suggest 4 job roles that fit this person, most suitable first; if a target role is given, put it first when it fits. For each: `why` in one sentence tied to their background; `keywords` = 1 to 3 single lowercase words that appear in real job titles for that role, the most specific word first (for example 'accountant', not 'junior'); `typicalPay` = a rough typical pay range for that role at their level in their country, in local currency per year, starting with the word 'About'; `skillsToAdd` = 2 to 3 skills that would make them stronger for it.",
+      ].join(" "),
+      `Target role: ${input.targetRole || "not given"}\nCountry: ${input.country || "India"}\nCandidate details:\n${details || "(see attached resume)"}`,
+      "resume_result",
+      {
+        type: "object",
+        properties: {
+          resume: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              headline: { type: "string" },
+              contact: strings,
+              summary: { type: "string" },
+              skills: strings,
+              experience: { type: "array", items: entry },
+              projects: { type: "array", items: entry },
+              education: { type: "array", items: entry },
+            },
+            required: ["name", "headline", "contact", "summary", "skills", "experience", "projects", "education"],
+            additionalProperties: false,
+          },
+          suggestions: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                role: { type: "string" },
+                why: { type: "string" },
+                keywords: strings,
+                typicalPay: { type: "string" },
+                skillsToAdd: strings,
+              },
+              required: ["role", "why", "keywords", "typicalPay", "skillsToAdd"],
+              additionalProperties: false,
+            },
+          },
+          missing: strings,
+        },
+        required: ["resume", "suggestions", "missing"],
+        additionalProperties: false,
+      },
+      attachment,
+    )) as ResumeResult;
+    return { ok: true, data: raw };
   } catch (error) {
     return failure(error);
   }

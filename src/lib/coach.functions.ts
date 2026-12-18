@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LEVELS, ROUNDS } from "./coach";
-import { gradeAnswer, makeQuestions, transcribe, writeOutreach } from "./coach.server";
+import { buildResume, gradeAnswer, makeQuestions, transcribe, writeOutreach } from "./coach.server";
 
 const role = z.string().trim().min(2).max(80);
 const level = z.enum(LEVELS);
@@ -46,3 +46,29 @@ export const transcribeAnswer = createServerFn({ method: "POST" })
     return { audio };
   })
   .handler(async ({ data }) => transcribe(data.audio));
+
+const resumeFields = z.object({
+  details: z.string().trim().max(6000),
+  targetRole: z.string().trim().max(80),
+  country: z.string().trim().max(60),
+});
+
+export const createResume = createServerFn({ method: "POST" })
+  .inputValidator((d) => {
+    if (!(d instanceof FormData)) throw new Error("Expected a form");
+    const fields = resumeFields.parse({
+      details: d.get("details") ?? "",
+      targetRole: d.get("targetRole") ?? "",
+      country: d.get("country") ?? "",
+    });
+    const upload = d.get("file");
+    const file = upload instanceof File && upload.size > 0 ? upload : null;
+    if (file) {
+      const okType = file.type === "application/pdf" || file.type === "text/plain";
+      if (!okType) throw new Error("Upload a PDF or a text file");
+      if (file.size > 4 * 1024 * 1024) throw new Error("The file is larger than 4 MB");
+    }
+    if (!file && fields.details.length < 30) throw new Error("Add your details or upload a resume");
+    return { ...fields, file, filename: file?.name ?? "" };
+  })
+  .handler(async ({ data }) => buildResume(data));
