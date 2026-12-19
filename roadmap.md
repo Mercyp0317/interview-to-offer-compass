@@ -5,4 +5,4 @@
 - [x] Home page explaining what is upgraded and why it is better
 - [x] Resume page: upload a resume or enter details, auto-generate a resume, download it
 - [x] Suggest roles with matching live companies and salary details; show published salary on jobs
-- [ ] Tailor the uploaded resume to a chosen job and make applying faster (from the user's uploaded notes)
+- [x] Tailor the uploaded resume to a chosen job and make applying faster (from the user's uploaded notes)

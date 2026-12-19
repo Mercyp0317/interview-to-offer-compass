@@ -1,15 +1,15 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Banknote, ExternalLink, FileUp, Printer, Sparkles } from "lucide-react";
+import { ArrowRight, Banknote, ExternalLink, FileUp, Printer, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Resume, ResumeEntry, ResumeResult, RoleSuggestion } from "@/lib/coach";
-import { createResume } from "@/lib/coach.functions";
+import type { Resume, ResumeEntry, ResumeResult, RoleSuggestion, TailorResult } from "@/lib/coach";
+import { createResume, tailorForJob } from "@/lib/coach.functions";
 import type { Job } from "@/lib/jobs";
 import { feedOptions } from "@/lib/jobs-query";
 
@@ -50,11 +50,35 @@ function ResumePage() {
   const build = useMutation({
     mutationFn: run,
     onSuccess: (r) => {
-      if (r.ok) setResult(r.data);
-      else toast.error(r.error);
+      if (r.ok) {
+        setResult(r.data);
+        setTailored(null);
+      } else toast.error(r.error);
     },
     onError: () => toast.error("Could not build the resume. Please check the file and try again."),
   });
+
+  const [tailored, setTailored] = useState<{ job: Job; data: TailorResult } | null>(null);
+  const tailorFn = useServerFn(tailorForJob);
+  const tailor = useMutation({
+    mutationFn: tailorFn,
+    onError: () => toast.error("Could not tailor the resume. Please try again."),
+  });
+  const [busyTitle, setBusyTitle] = useState<string | null>(null);
+  const tailorFor = (job: Job) => {
+    if (!result) return;
+    setBusyTitle(job.title);
+    tailor.mutate(
+      { data: { resume: result.resume, jobTitle: job.title, company: job.company } },
+      {
+        onSuccess: (r) => {
+          if (!r.ok) return void toast.error(r.error);
+          setTailored({ job, data: r.data });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+      },
+    );
+  };
 
   const ready = file !== null || details.trim().length >= 30;
 
@@ -150,9 +174,44 @@ function ResumePage() {
                 </ul>
               </div>
             )}
-            <ResumeSheet resume={result.resume} />
+            {tailored && (
+              <div className="mb-3 rounded-2xl bg-secondary p-4 text-sm text-secondary-foreground" data-testid="tailored">
+                <p className="font-display text-lg font-bold">
+                  Tailored for {tailored.job.title} at {tailored.job.company}
+                </p>
+                <ul className="mt-1 list-disc pl-5 opacity-80">
+                  {tailored.data.changes.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+                {tailored.data.gaps.length > 0 && (
+                  <p className="mt-2">
+                    <span className="font-semibold">Skills this job may ask for that your resume does not show: </span>
+                    <span className="opacity-80">{tailored.data.gaps.join(", ")}</span>
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => window.print()}>
+                    <Printer className="size-4" /> 1. Download this resume
+                  </Button>
+                  <Button asChild variant="outline" className="bg-transparent">
+                    <a href={tailored.job.url} target="_blank" rel="noopener noreferrer">
+                      2. Apply on the company page <ExternalLink className="size-4" />
+                    </a>
+                  </Button>
+                  <Button variant="ghost" onClick={() => setTailored(null)}>
+                    Back to my general resume
+                  </Button>
+                </div>
+              </div>
+            )}
+            <ResumeSheet resume={tailored ? tailored.data.resume : result.resume} />
           </div>
-          <Suggestions suggestions={result.suggestions} />
+          <Suggestions
+            suggestions={result.suggestions}
+            onTailor={tailorFor}
+            busyId={tailor.isPending ? busyTitle : null}
+          />
         </div>
       )}
     </div>
@@ -224,7 +283,15 @@ function Entries({ title, items }: { title: string; items: ResumeEntry[] }) {
   );
 }
 
-function Suggestions({ suggestions }: { suggestions: RoleSuggestion[] }) {
+function Suggestions({
+  suggestions,
+  onTailor,
+  busyId,
+}: {
+  suggestions: RoleSuggestion[];
+  onTailor: (job: Job) => void;
+  busyId: string | null;
+}) {
   const feed = useQuery(feedOptions);
   return (
     <div>
@@ -270,10 +337,9 @@ function Suggestions({ suggestions }: { suggestions: RoleSuggestion[] }) {
                           {job.salary ? ` · ${job.salary}` : ""}
                         </span>
                       </span>
-                      <Button asChild size="sm" variant="outline">
-                        <a href={job.url} target="_blank" rel="noopener noreferrer">
-                          Apply <ExternalLink className="size-3.5" />
-                        </a>
+                      <Button size="sm" disabled={busyId !== null} onClick={() => onTailor(job)}>
+                        <Wand2 className="size-3.5" />
+                        {busyId === job.title ? "Tailoring…" : "Tailor & apply"}
                       </Button>
                     </li>
                   ))}

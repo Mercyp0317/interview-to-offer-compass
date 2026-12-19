@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LEVELS, ROUNDS } from "./coach";
-import { buildResume, gradeAnswer, makeQuestions, transcribe, writeOutreach } from "./coach.server";
+import { buildResume, gradeAnswer, makeQuestions, tailorResume, transcribe, writeOutreach } from "./coach.server";
 
 const role = z.string().trim().min(2).max(80);
 const level = z.enum(LEVELS);
@@ -72,3 +72,29 @@ export const createResume = createServerFn({ method: "POST" })
     return { ...fields, file, filename: file?.name ?? "" };
   })
   .handler(async ({ data }) => buildResume(data));
+
+const line = z.string().max(600);
+const lines = z.array(line).max(40);
+const entrySchema = z.object({ title: line, org: line, period: line, points: lines });
+const entries = z.array(entrySchema).max(20);
+
+export const tailorForJob = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        jobTitle: z.string().trim().min(2).max(200),
+        company: z.string().trim().min(1).max(120),
+        resume: z.object({
+          name: line,
+          headline: line,
+          contact: lines,
+          summary: z.string().max(2000),
+          skills: lines,
+          experience: entries,
+          projects: entries,
+          education: entries,
+        }),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => tailorResume(data));

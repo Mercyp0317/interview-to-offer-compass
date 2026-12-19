@@ -51,4 +51,10 @@ export interface ResumeResult {
   missing: string[];
 }
 
+export interface TailorResult {
+  resume: Resume;
+  changes: string[];
+  gaps: string[];
+}
+
 export type CoachResult<T> = { ok: true; data: T } | { ok: false; error: string };

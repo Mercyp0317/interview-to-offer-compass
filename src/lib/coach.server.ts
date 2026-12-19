@@ -1,5 +1,5 @@
 import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse, transcribeAudio } from "@lovable.dev/ai-gateway";
-import type { CandidateLevel, CoachResult, Feedback, OutreachDraft, ResumeResult, Round } from "./coach";
+import type { CandidateLevel, CoachResult, Feedback, OutreachDraft, Resume, ResumeResult, Round, TailorResult } from "./coach";
 
 type JsonSchema = Record<string, unknown>;
 
@@ -229,6 +229,45 @@ export async function buildResume(input: {
       },
       attachment,
     )) as ResumeResult;
+    return { ok: true, data: raw };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+const resumeSchema = {
+  type: "object",
+  properties: {
+    name: { type: "string" },
+    headline: { type: "string" },
+    contact: strings,
+    summary: { type: "string" },
+    skills: strings,
+    experience: { type: "array", items: entry },
+    projects: { type: "array", items: entry },
+    education: { type: "array", items: entry },
+  },
+  required: ["name", "headline", "contact", "summary", "skills", "experience", "projects", "education"],
+  additionalProperties: false,
+};
+
+export async function tailorResume(input: {
+  resume: Resume;
+  jobTitle: string;
+  company: string;
+}): Promise<CoachResult<TailorResult>> {
+  try {
+    const raw = (await askJson(
+      "You tailor a candidate's resume to one specific job. Rewrite the headline and summary for this role, put the most relevant skills first, and reorder and reword existing bullets so the most relevant come first. Hard rule: never add employers, degrees, dates, numbers, skills or achievements the resume does not already contain, and keep name, contact, periods and organisations exactly as given. `changes` = 2 to 4 short notes on what you changed. `gaps` = 2 to 4 skills this job usually asks for that the resume does not show, each as a short phrase.",
+      `Job: ${input.jobTitle}\nCompany: ${input.company}\nResume (JSON):\n${JSON.stringify(input.resume)}`,
+      "tailored_resume",
+      {
+        type: "object",
+        properties: { resume: resumeSchema, changes: strings, gaps: strings },
+        required: ["resume", "changes", "gaps"],
+        additionalProperties: false,
+      },
+    )) as TailorResult;
     return { ok: true, data: raw };
   } catch (error) {
     return failure(error);
