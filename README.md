@@ -1,24 +1,77 @@
-# Interview To Offer Compass
+# 🚀 Interview to Offer Compass – Career Spark
 
-I'll send something. So upgrade those one and give those thing what I want, like real time. So it will be helpful for me and before the limit will be end, I need real time like that. And now I will send all those details and that one, especially it's real and... It will be org. So that's the main thing.https://career-spark-matchmaker.lovable.appGive the oral practice of fresher interview, connect live job sources, so recruiter contact and how to get. Mainly, this is work like a real time. Like for example, so many hidden job portals also there. So it will connect the startup to big MNC, all types of company. And you'll get into recalls and it will work like a real time. So give the perfect one. And most advantage, especially, and compared to all those things, it will be a advantage one. So like that.
+### Your Career Journey, From Job Discovery to Interview Preparation
 
-This project was built with [Lovable](https://lovable.dev).
+Interview to Offer Compass (Career Spark) is an AI-assisted career platform designed to help freshers and experienced professionals discover job opportunities, prepare for interviews, improve their resumes and connect with potential employers.
 
-## Build with Lovable
+The goal is to make job searching more accessible by bringing career discovery and interview preparation into one platform.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/66042e11-3ce1-42e3-a7b5-b97ea39bdf7a).
+## 🎯 Project Vision
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Many job seekers struggle to find relevant openings across multiple company career pages and job portals. They also face challenges preparing for interviews and identifying the right recruiter contacts.
 
-## Development
+Career Spark aims to simplify this journey through a centralized career platform.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## ✨ Key Features
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+### 1. Job Discovery
+- Explore job opportunities from company career pages and job boards.
+- Aim to support opportunities across startups, growing companies and established organizations.
+- Focus on opportunities suitable for freshers and experienced professionals.
+
+### 2. Resume Builder
+- Developing resume creation and improvement workflows.
+- Exploring role-based resume suggestions and skill matching.
+
+### 3. Interview Preparation
+- Developing interview practice workflows.
+- Focus on fresher-level interview preparation and career readiness.
+
+### 4. Career and Role Suggestions
+- Working on role and skill recommendations.
+- Exploring ways to help candidates identify relevant opportunities.
+
+### 5. Recruiter Connections
+- Aiming to make recruiter and company application information easier to find.
+- Working on improving access to relevant application links and contact information.
+
+## 🛠️ Development Tools
+
+- Lovable AI – AI-assisted application development.
+- GitHub – Source code management and version control.
+
+The complete technology stack and integrations will be documented as development progresses.
+
+## 📌 Current Project Status
+
+**Work in Progress – Active Development**
+
+The homepage and job discovery interface have been developed. Additional features, integrations and user workflows are still being improved and tested.
+
+Not all features or external job-source integrations are complete. The project is being developed iteratively.
+
+## 🔮 Future Improvements
+
+- Improve live job-source integrations.
+- Expand fresher-friendly job discovery.
+- Complete resume-building workflows.
+- Improve interview practice functionality.
+- Enhance recruiter and company information.
+- Add job application tracking and analytics.
+- Improve mobile responsiveness and overall user experience.
+
+## 🌐 Project Links
+
+**Live Preview:**  
+https://career-spark-matchmaker.lovable.app
+
+**GitHub Repository:**  
+https://github.com/Mercyp0317/interview-to-offer-compass
+
+## 👩‍💻 Developer
+
+**Mercy P.**  
+B.Tech – Artificial Intelligence and Data Science  
+2026
+
+Personal Project | 2026
