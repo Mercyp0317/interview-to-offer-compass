@@ -76,13 +76,13 @@ B.Tech – Artificial Intelligence and Data Science
 
 Personal Project | 2026
 
-## 📸 Application Screenshots
+## Application Screenshots
 
-### Career Spark Homepage
-![Homepage](career-spark-homepage.png)
-
-### Job Listings
-![Job Listings](job-listings.png)
+### Homepage
+![Homepage](career%20spak%20homepage.png.png)
 
 ### Interview Practice
-![Interview Practice](interview-practice.png)
+![Interview Practice](interview-practice.png.png)
+
+### Job Listings
+![Job Listings](job%20listing.png.png)
