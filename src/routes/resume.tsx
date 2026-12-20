@@ -74,6 +74,14 @@ function ResumePage() {
         onSuccess: (r) => {
           if (!r.ok) return void toast.error(r.error);
           setTailored({ job, data: r.data });
+          window.__lovableEvents?.track?.("project.resume_tailored", {
+            company: job.company.slice(0, 80),
+            job_title: job.title.slice(0, 120),
+            sector: job.sector,
+            level: job.level,
+            india: job.india,
+            skill_gaps: r.data.gaps.length,
+          });
           window.scrollTo({ top: 0, behavior: "smooth" });
         },
       },
@@ -160,7 +168,13 @@ function ResumePage() {
           <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold">Your resume</h2>
-              <Button variant="secondary" onClick={() => window.print()}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  window.__lovableEvents?.track?.("project.resume_downloaded", { tailored: tailored !== null });
+                  window.print();
+                }}
+              >
                 <Printer className="size-4" /> Download as PDF
               </Button>
             </div>
@@ -191,11 +205,34 @@ function ResumePage() {
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => window.print()}>
+                  <Button
+                    onClick={() => {
+                      window.__lovableEvents?.track?.("project.resume_downloaded", {
+                        tailored: true,
+                        company: tailored.job.company.slice(0, 80),
+                        job_title: tailored.job.title.slice(0, 120),
+                      });
+                      window.print();
+                    }}
+                  >
                     <Printer className="size-4" /> 1. Download this resume
                   </Button>
                   <Button asChild variant="outline" className="bg-transparent">
-                    <a href={tailored.job.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={tailored.job.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        window.__lovableEvents?.track?.("project.apply_page_opened", {
+                          from: "tailored_resume",
+                          company: tailored.job.company.slice(0, 80),
+                          job_title: tailored.job.title.slice(0, 120),
+                          sector: tailored.job.sector,
+                          level: tailored.job.level,
+                          india: tailored.job.india,
+                        });
+                      }}
+                    >
                       2. Apply on the company page <ExternalLink className="size-4" />
                     </a>
                   </Button>

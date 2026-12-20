@@ -283,7 +283,21 @@ function JobCard({ job, now }: { job: Job; now: number }) {
       </div>
       <div className="flex flex-wrap gap-2 sm:flex-col">
         <Button asChild>
-          <a href={job.url} target="_blank" rel="noopener noreferrer">
+          <a
+            href={job.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              window.__lovableEvents?.track?.("project.apply_page_opened", {
+                from: "jobs_list",
+                company: job.company.slice(0, 80),
+                job_title: job.title.slice(0, 120),
+                sector: job.sector,
+                level: job.level,
+                india: job.india,
+              });
+            }}
+          >
             Apply <ExternalLink className="size-4" />
           </a>
         </Button>

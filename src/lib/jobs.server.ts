@@ -27,6 +27,7 @@ const GREENHOUSE: Board[] = [
   { token: "groww", name: "Groww", kind: "Startup & scale-up" },
   { token: "druva", name: "Druva", kind: "Startup & scale-up" },
   { token: "hackerrank", name: "HackerRank", kind: "Startup & scale-up" },
+  { token: "inmobi", name: "InMobi", kind: "Global company" },
   { token: "figma", name: "Figma", kind: "Startup & scale-up" },
   { token: "flexport", name: "Flexport", kind: "Startup & scale-up" },
   { token: "samsara", name: "Samsara", kind: "Startup & scale-up" },
@@ -46,6 +47,9 @@ const LEVER: Board[] = [
   { token: "cred", name: "CRED", kind: "Startup & scale-up" },
   { token: "meesho", name: "Meesho", kind: "Startup & scale-up" },
   { token: "zeta", name: "Zeta", kind: "Startup & scale-up" },
+  { token: "mindtickle", name: "Mindtickle", kind: "Startup & scale-up" },
+  { token: "hevodata", name: "Hevo Data", kind: "Startup & scale-up" },
+  { token: "fampay", name: "FamPay", kind: "Startup & scale-up" },
   { token: "paytm", name: "Paytm", kind: "Global company" },
   { token: "palantir", name: "Palantir", kind: "Global company" },
 ];
@@ -95,8 +99,8 @@ function build(
   };
 }
 
-/** Keep the newest jobs, but never drop a board's fresher or India roles first. */
-function trim(jobs: Job[], limit: number): Job[] {
+/** When a list is over its limit, fresher and India roles are kept first, then the newest. */
+export function trim(jobs: Job[], limit: number): Job[] {
   const score = (j: Job) => (j.level === "fresher" ? 2 : 0) + (j.india ? 1 : 0);
   return [...jobs]
     .sort((a, b) => score(b) - score(a) || (b.postedAt ?? 0) - (a.postedAt ?? 0))
@@ -330,9 +334,9 @@ export async function loadJobsFeed(): Promise<JobsFeed> {
     status.set(name, entry);
   });
 
-  const jobs = [...byId.values()]
-    .sort((a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0))
-    .slice(0, MAX_JOBS);
+  const jobs = trim([...byId.values()], MAX_JOBS).sort(
+    (a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0),
+  );
   const feed: JobsFeed = { jobs, sources: [...status.values()], fetchedAt: now };
   if (jobs.length > 0) cache = feed;
   return feed;

@@ -86,6 +86,23 @@ function Index() {
             <Mic className="size-4" /> Practise an interview
           </Link>
         </div>
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Jobs in India:</span>
+          <Link
+            to="/jobs"
+            search={{ place: "india", level: "fresher" }}
+            className="rounded-full border border-border bg-card px-4 py-1.5 font-semibold transition-colors hover:border-primary"
+          >
+            For freshers
+          </Link>
+          <Link
+            to="/jobs"
+            search={{ place: "india", level: "experienced" }}
+            className="rounded-full border border-border bg-card px-4 py-1.5 font-semibold transition-colors hover:border-primary"
+          >
+            For experienced
+          </Link>
+        </div>
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">

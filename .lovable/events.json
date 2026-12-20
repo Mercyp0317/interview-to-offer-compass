@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.apply_page_opened": {
+      "event_schema_version": 1,
+      "description": "The visitor clicked through to a company's own apply page, from a tailored resume or from the live jobs list.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "india": {
+            "type": "boolean"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "company",
+          "job_title"
+        ],
+        "type": "object"
+      }
+    },
+    "project.resume_downloaded": {
+      "event_schema_version": 1,
+      "description": "The visitor clicked to download the resume as a PDF; tailored is true when it was tailored for a specific job.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "tailored": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tailored"
+        ],
+        "type": "object"
+      }
+    },
+    "project.resume_tailored": {
+      "event_schema_version": 1,
+      "description": "A resume was successfully tailored for a specific live job on the Resume & roles page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "india": {
+            "type": "boolean"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          },
+          "skill_gaps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "company",
+          "job_title"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

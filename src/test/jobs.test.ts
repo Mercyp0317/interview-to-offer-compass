@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classifyLevel, formatSalary, guessSector, isIndia } from "@/lib/jobs";
+import { classifyLevel, formatSalary, guessSector, isIndia, type Job } from "@/lib/jobs";
+import { trim } from "@/lib/jobs.server";
 
 describe("classifyLevel", () => {
   it("marks intern, graduate and junior titles as fresher", () => {
@@ -41,5 +42,36 @@ describe("formatSalary", () => {
   it("returns null when the source published no pay", () => {
     expect(formatSalary(null, null, "USD", "annual")).toBeNull();
     expect(formatSalary(0, 0, null, null)).toBeNull();
+  });
+});
+
+describe("trim", () => {
+  const job = (id: string, over: Partial<Job>): Job => ({
+    id,
+    title: id,
+    company: "Co",
+    location: "",
+    url: "https://example.com",
+    postedAt: 1,
+    source: "s",
+    direct: true,
+    remote: false,
+    india: false,
+    level: "experienced",
+    sector: "Other",
+    kind: null,
+    salary: null,
+    ...over,
+  });
+  it("keeps India and fresher jobs ahead of newer jobs when over the limit", () => {
+    const kept = trim(
+      [
+        job("new-abroad", { postedAt: 900 }),
+        job("old-india", { india: true, postedAt: 10 }),
+        job("old-fresher", { level: "fresher", postedAt: 5 }),
+      ],
+      2,
+    ).map((j) => j.id);
+    expect(kept.sort()).toEqual(["old-fresher", "old-india"]);
   });
 });

@@ -6,3 +6,5 @@
 - [x] Resume page: upload a resume or enter details, auto-generate a resume, download it
 - [x] Suggest roles with matching live companies and salary details; show published salary on jobs
 - [x] Tailor the uploaded resume to a chosen job and make applying faster (from the user's uploaded notes)
+- [x] More Indian company career pages; India shortcuts for freshers and experienced on the home page
+- [x] Tracking for resume tailoring, resume downloads and apply-page clicks
