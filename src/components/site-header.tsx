@@ -5,6 +5,7 @@ const links = [
   { to: "/resume", label: "Resume & roles" },
   { to: "/interview", label: "Interview practice" },
   { to: "/outreach", label: "Reach recruiters" },
+  { to: "/feedback", label: "Feedback" },
 ] as const;
 
 export function Logo() {
@@ -49,7 +50,8 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
         <p>
           Jobs are pulled live from company career pages and from Himalayas, Jobicy and Remote OK.
-          Every listing opens on its original site, where you apply.
+          Every listing opens on its original site, where you apply. A real employer never asks
+          you to pay for a job, an interview or an offer letter.
         </p>
       </div>
     </footer>

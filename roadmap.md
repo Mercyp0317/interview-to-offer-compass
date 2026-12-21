@@ -8,3 +8,5 @@
 - [x] Tailor the uploaded resume to a chosen job and make applying faster (from the user's uploaded notes)
 - [x] More Indian company career pages; India shortcuts for freshers and experienced on the home page
 - [x] Tracking for resume tailoring, resume downloads and apply-page clicks
+- [x] Visitor feedback form (star rating + comment, saved, owner emailed)
+- [x] Study jobsfrontrunner.com job page; add more India roles (hidden and listed) from verified, safe sources

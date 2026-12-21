@@ -28,6 +28,7 @@ const GREENHOUSE: Board[] = [
   { token: "druva", name: "Druva", kind: "Startup & scale-up" },
   { token: "hackerrank", name: "HackerRank", kind: "Startup & scale-up" },
   { token: "inmobi", name: "InMobi", kind: "Global company" },
+  { token: "yugabyte", name: "Yugabyte", kind: "Startup & scale-up" },
   { token: "figma", name: "Figma", kind: "Startup & scale-up" },
   { token: "flexport", name: "Flexport", kind: "Startup & scale-up" },
   { token: "samsara", name: "Samsara", kind: "Startup & scale-up" },
@@ -50,8 +51,17 @@ const LEVER: Board[] = [
   { token: "mindtickle", name: "Mindtickle", kind: "Startup & scale-up" },
   { token: "hevodata", name: "Hevo Data", kind: "Startup & scale-up" },
   { token: "fampay", name: "FamPay", kind: "Startup & scale-up" },
+  { token: "nium", name: "Nium", kind: "Startup & scale-up" },
+  { token: "pocketfm", name: "Pocket FM", kind: "Startup & scale-up" },
   { token: "paytm", name: "Paytm", kind: "Global company" },
   { token: "palantir", name: "Palantir", kind: "Global company" },
+];
+
+const ASHBY: Board[] = [
+  { token: "sarvam", name: "Sarvam AI", kind: "Startup & scale-up" },
+  { token: "atlan", name: "Atlan", kind: "Startup & scale-up" },
+  { token: "openai", name: "OpenAI", kind: "Global company" },
+  { token: "notion", name: "Notion", kind: "Global company" },
 ];
 
 async function getJson(url: string): Promise<unknown> {
@@ -138,6 +148,51 @@ async function greenhouse(board: Board): Promise<Job[]> {
         kind: board.kind,
       }),
     ),
+    PER_BOARD,
+  );
+}
+
+const ashbySchema = z.object({
+  jobs: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      jobUrl: z.string(),
+      location: z.string().nullish(),
+      publishedAt: z.string().nullish(),
+      isRemote: z.boolean().nullish(),
+      isListed: z.boolean().nullish(),
+      address: z
+        .object({ postalAddress: z.object({ addressCountry: z.string().nullish() }).nullish() })
+        .nullish(),
+    }),
+  ),
+});
+
+async function ashby(board: Board): Promise<Job[]> {
+  const data = ashbySchema.parse(
+    await getJson(`https://api.ashbyhq.com/posting-api/job-board/${board.token}`),
+  );
+  return trim(
+    data.jobs
+      .filter((j) => j.isListed !== false)
+      .map((j) => {
+        const place = j.location ?? "";
+        const country = j.address?.postalAddress?.addressCountry ?? "";
+        const location = country && !place.includes(country) ? `${place}, ${country}` : place;
+        return build({
+          id: `ab-${board.token}-${j.id}`,
+          title: j.title,
+          company: board.name,
+          location,
+          url: j.jobUrl,
+          postedAt: toMs(j.publishedAt),
+          source: `${board.name} careers`,
+          direct: true,
+          kind: board.kind,
+          ...(j.isRemote ? { remote: true } : {}),
+        });
+      }),
     PER_BOARD,
   );
 }
@@ -305,6 +360,7 @@ export async function loadJobsFeed(): Promise<JobsFeed> {
   const tasks: Array<{ name: string; run: () => Promise<Job[]> }> = [
     ...GREENHOUSE.map((b) => ({ name: "Company career pages", run: () => greenhouse(b) })),
     ...LEVER.map((b) => ({ name: "Company career pages", run: () => lever(b) })),
+    ...ASHBY.map((b) => ({ name: "Company career pages", run: () => ashby(b) })),
     { name: "Himalayas", run: () => himalayas("seniority=entry-level") },
     { name: "Himalayas", run: () => himalayas("seniority=entry-level&page=2") },
     { name: "Himalayas", run: () => himalayas("country=India") },
@@ -323,7 +379,8 @@ export async function loadJobsFeed(): Promise<JobsFeed> {
     if (result.status === "fulfilled") {
       entry.ok = true;
       for (const job of result.value) {
-        if (!byId.has(job.id)) {
+        // Only secure links are shown, so every listing opens on an encrypted page.
+        if (job.url.startsWith("https://") && !byId.has(job.id)) {
           byId.set(job.id, job);
           entry.count += 1;
         }

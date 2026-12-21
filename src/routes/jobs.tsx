@@ -275,7 +275,7 @@ function JobCard({ job, now }: { job: Job; now: number }) {
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {job.level === "fresher" && <Tag tone="live">Fresher friendly</Tag>}
-          {job.direct && <Tag tone="warm">Direct from company</Tag>}
+          {job.direct && <Tag tone="warm">Verified company page</Tag>}
           {job.kind && <Tag>{job.kind}</Tag>}
           <Tag>{job.sector}</Tag>
           {!job.direct && <Tag>via {job.source}</Tag>}
