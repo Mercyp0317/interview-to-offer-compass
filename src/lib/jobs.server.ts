@@ -5,6 +5,7 @@ import {
   guessSector,
   isIndia,
   isRemote,
+  minYearsAsked,
   type CompanyKind,
   type Job,
   type JobsFeed,
@@ -13,7 +14,7 @@ import {
 
 const TTL_MS = 90_000;
 const PER_BOARD = 70;
-const MAX_JOBS = 1300;
+const MAX_JOBS = 2400;
 let cache: JobsFeed | null = null;
 
 interface Board {
@@ -61,7 +62,24 @@ const ASHBY: Board[] = [
   { token: "sarvam", name: "Sarvam AI", kind: "Startup & scale-up" },
   { token: "atlan", name: "Atlan", kind: "Startup & scale-up" },
   { token: "openai", name: "OpenAI", kind: "Global company" },
-  { token: "notion", name: "Notion", kind: "Global company" },
+];
+
+/** Large employers whose India openings are read from their own SmartRecruiters career pages. */
+const SMART: Array<Board & { offset?: number }> = [
+  { token: "BoschGroup", name: "Bosch", kind: "Global company" },
+  { token: "BoschGroup", name: "Bosch", kind: "Global company", offset: 100 },
+  { token: "AccorHotel", name: "Accor", kind: "Global company" },
+  { token: "Eurofins", name: "Eurofins", kind: "Global company" },
+  { token: "NielsenIQ", name: "NielsenIQ", kind: "Global company" },
+  { token: "Sutherland", name: "Sutherland", kind: "Global company" },
+  { token: "Experian", name: "Experian", kind: "Global company" },
+];
+
+/** Amazon's own careers search, India only: the newest roles, the next page, and its data and AI roles. */
+const AMAZON_QUERIES = [
+  "sort=recent",
+  "sort=recent&offset=100",
+  "sort=recent&category%5B%5D=data-science&category%5B%5D=machine-learning-science&category%5B%5D=business-intelligence",
 ];
 
 async function getJson(url: string): Promise<unknown> {
@@ -235,6 +253,88 @@ async function lever(board: Board): Promise<Job[]> {
   );
 }
 
+const smartSchema = z.object({
+  content: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      releasedDate: z.string().nullish(),
+      location: z
+        .object({
+          city: z.string().nullish(),
+          fullLocation: z.string().nullish(),
+          remote: z.boolean().nullish(),
+        })
+        .nullish(),
+      experienceLevel: z.object({ id: z.string().nullish() }).nullish(),
+    }),
+  ),
+});
+
+async function smartRecruiters(board: Board & { offset?: number }): Promise<Job[]> {
+  const data = smartSchema.parse(
+    await getJson(
+      `https://api.smartrecruiters.com/v1/companies/${board.token}/postings?country=in&limit=100&offset=${board.offset ?? 0}`,
+    ),
+  );
+  return data.content.map((j) => {
+    const level = j.experienceLevel?.id ?? "";
+    return build({
+      id: `sr-${board.token}-${j.id}`,
+      title: j.name,
+      company: board.name,
+      location: j.location?.fullLocation ?? (j.location?.city ? `${j.location.city}, India` : "India"),
+      url: `https://jobs.smartrecruiters.com/${board.token}/${j.id}`,
+      postedAt: toMs(j.releasedDate),
+      source: `${board.name} careers`,
+      direct: true,
+      kind: board.kind,
+      ...(j.location?.remote ? { remote: true } : {}),
+      hints: level === "entry_level" || level === "internship" ? ["entry"] : [],
+    });
+  });
+}
+
+const amazonSchema = z.object({
+  jobs: z.array(
+    z.object({
+      id_icims: z.string(),
+      title: z.string(),
+      job_path: z.string(),
+      city: z.string().nullish(),
+      posted_date: z.string().nullish(),
+      basic_qualifications: z.string().nullish(),
+      is_intern: z.boolean().nullish(),
+      university_job: z.boolean().nullish(),
+    }),
+  ),
+});
+
+async function amazonIndia(query: string): Promise<Job[]> {
+  const data = amazonSchema.parse(
+    await getJson(
+      `https://www.amazon.jobs/en/search.json?normalized_country_code%5B%5D=IND&result_limit=100&${query}`,
+    ),
+  );
+  return data.jobs.map((j) => {
+    // Entry level only when Amazon marks it so, or its own requirements ask for under a year of experience.
+    const asked = j.basic_qualifications ? minYearsAsked(j.basic_qualifications) : null;
+    const entry = j.is_intern || j.university_job || (j.basic_qualifications != null && (asked ?? 0) < 1);
+    return build({
+      id: `az-${j.id_icims}`,
+      title: j.title,
+      company: "Amazon",
+      location: j.city ? `${j.city}, India` : "India",
+      url: `https://www.amazon.jobs${j.job_path}`,
+      postedAt: toMs(j.posted_date),
+      source: "Amazon careers",
+      direct: true,
+      kind: "Global company",
+      hints: entry ? ["entry"] : [],
+    });
+  });
+}
+
 const himalayasSchema = z.object({
   jobs: z.array(
     z.object({
@@ -361,8 +461,9 @@ export async function loadJobsFeed(): Promise<JobsFeed> {
     ...GREENHOUSE.map((b) => ({ name: "Company career pages", run: () => greenhouse(b) })),
     ...LEVER.map((b) => ({ name: "Company career pages", run: () => lever(b) })),
     ...ASHBY.map((b) => ({ name: "Company career pages", run: () => ashby(b) })),
+    ...SMART.map((b) => ({ name: "Company career pages", run: () => smartRecruiters(b) })),
+    ...AMAZON_QUERIES.map((q) => ({ name: "Company career pages", run: () => amazonIndia(q) })),
     { name: "Himalayas", run: () => himalayas("seniority=entry-level") },
-    { name: "Himalayas", run: () => himalayas("seniority=entry-level&page=2") },
     { name: "Himalayas", run: () => himalayas("country=India") },
     { name: "Himalayas", run: () => himalayas("sort=recent") },
     { name: "Jobicy", run: () => jobicy("count=50") },

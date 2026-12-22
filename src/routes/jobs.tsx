@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { SECTOR_NAMES, timeAgo, type Job } from "@/lib/jobs";
+import { INDIA_CITIES, SECTOR_NAMES, inCity, timeAgo, type Job } from "@/lib/jobs";
 import { feedOptions } from "@/lib/jobs-query";
 
 const REFRESH_MS = 120_000;
@@ -65,12 +65,13 @@ function JobsError({ reset }: ErrorComponentProps) {
   );
 }
 
-const PLACES = [
+const PLACES: ReadonlyArray<readonly [string, string]> = [
   ["all", "Anywhere"],
-  ["india", "India"],
+  ["india", "India (all cities)"],
+  ...INDIA_CITIES.map((city) => [city, city] as const),
   ["remote", "Remote"],
   ["abroad", "Outside India"],
-] as const;
+];
 const LEVELS = [
   ["all", "All experience"],
   ["fresher", "Freshers & entry level"],
@@ -88,6 +89,7 @@ function matches(job: Job, f: { q: string; place: string; level: string; sector:
   if (f.place === "india" && !job.india) return false;
   if (f.place === "remote" && !job.remote) return false;
   if (f.place === "abroad" && job.india) return false;
+  if (INDIA_CITIES.includes(f.place) && !inCity(job.location, f.place)) return false;
   if (f.level !== "all" && job.level !== f.level) return false;
   if (f.sector !== "all" && job.sector !== f.sector) return false;
   if (f.kind === "direct" && !job.direct) return false;
@@ -180,7 +182,7 @@ function JobsPage() {
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Search jobs"
-            placeholder="Job title, company or city"
+            placeholder="Job title, skill, company or city"
             className="pl-9"
             value={filters.q}
             onChange={(e) => set("q", e.target.value)}

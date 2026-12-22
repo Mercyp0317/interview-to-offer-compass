@@ -45,11 +45,53 @@ export function classifyLevel(title: string, hints: readonly string[] = []): Lev
   return "experienced";
 }
 
-const INDIA =
-  /\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|gurgaon|gurugram|noida|delhi|kolkata|ahmedabad|kochi|jaipur|coimbatore|tamil nadu|karnataka|maharashtra|telangana|kerala)\b/i;
+/** Indian cities people search by, each with the spellings sources use for it. */
+const CITIES: ReadonlyArray<readonly [string, RegExp]> = [
+  ["Bengaluru", /\b(bengaluru|bangalore)\b/i],
+  ["Hyderabad", /\b(hyderabad|secunderabad)\b/i],
+  ["Pune", /\b(pune|pimpri|chinchwad|chakan)\b/i],
+  ["Mumbai", /\b(mumbai|thane|bombay)\b/i],
+  ["Chennai", /\b(chennai|madras)\b/i],
+  ["Delhi NCR", /\b(delhi|gurgaon|gurugram|noida|faridabad|ghaziabad)\b/i],
+  ["Kolkata", /\b(kolkata|calcutta)\b/i],
+  ["Ahmedabad", /\b(ahmedabad|gandhinagar)\b/i],
+  ["Coimbatore", /\bcoimbatore\b/i],
+  ["Kochi", /\b(kochi|cochin|ernakulam)\b/i],
+  ["Thiruvananthapuram", /\b(thiruvananthapuram|trivandrum)\b/i],
+  ["Jaipur", /\bjaipur\b/i],
+  ["Chandigarh", /\b(chandigarh|mohali|panchkula)\b/i],
+  ["Indore", /\bindore\b/i],
+  ["Lucknow", /\blucknow\b/i],
+  ["Nagpur", /\bnagpur\b/i],
+  ["Vadodara", /\b(vadodara|baroda)\b/i],
+  ["Surat", /\bsurat\b/i],
+  ["Bhubaneswar", /\bbhubaneswar\b/i],
+  ["Visakhapatnam", /\b(visakhapatnam|vizag)\b/i],
+  ["Mysuru", /\b(mysuru|mysore)\b/i],
+  ["Goa", /\b(goa|panaji)\b/i],
+];
+
+export const INDIA_CITIES = CITIES.map(([name]) => name);
+
+/** True when the job's published location names the given Indian city (any of its spellings). */
+export function inCity(location: string, city: string): boolean {
+  const entry = CITIES.find(([name]) => name === city);
+  return entry ? entry[1].test(location) : false;
+}
+
+const INDIA_OTHER =
+  /\b(india|tamil nadu|karnataka|maharashtra|telangana|kerala|gujarat|rajasthan|uttar pradesh|west bengal|haryana|punjab|odisha|andhra pradesh|madhya pradesh)\b/i;
 
 export function isIndia(location: string): boolean {
-  return INDIA.test(location);
+  return INDIA_OTHER.test(location) || CITIES.some(([, pattern]) => pattern.test(location));
+}
+
+/** The lowest number of years of experience a job's published requirements ask for, or null when they name none. */
+export function minYearsAsked(requirements: string): number | null {
+  const years = [...requirements.matchAll(/(\d{1,2})\s*(?:\+|-\s*\d{1,2}|to\s*\d{1,2})?\s*(?:years|yrs)/gi)].map((m) =>
+    Number(m[1]),
+  );
+  return years.length ? Math.min(...years) : null;
 }
 
 export function isRemote(text: string): boolean {

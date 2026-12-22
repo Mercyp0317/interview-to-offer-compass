@@ -10,3 +10,4 @@
 - [x] Tracking for resume tailoring, resume downloads and apply-page clicks
 - [x] Visitor feedback form (star rating + comment, saved, owner emailed)
 - [x] Study jobsfrontrunner.com job page; add more India roles (hidden and listed) from verified, safe sources
+- [x] City-wise India search; India openings from Amazon, Bosch and other large employers' own career pages

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyLevel, formatSalary, guessSector, isIndia, type Job } from "@/lib/jobs";
+import { classifyLevel, formatSalary, guessSector, inCity, isIndia, minYearsAsked, type Job } from "@/lib/jobs";
 import { trim } from "@/lib/jobs.server";
 
 describe("classifyLevel", () => {
@@ -23,6 +23,25 @@ describe("isIndia", () => {
     expect(isIndia("Bengaluru, Karnataka")).toBe(true);
     expect(isIndia("Remote - India")).toBe(true);
     expect(isIndia("Indianapolis, USA")).toBe(false);
+  });
+});
+
+describe("inCity", () => {
+  it("matches a city under any of its spellings, and nearby towns counted with it", () => {
+    expect(inCity("Bangalore, Karnataka", "Bengaluru")).toBe(true);
+    expect(inCity("Gurugram, HR, India", "Delhi NCR")).toBe(true);
+    expect(inCity("Chennai, India", "Bengaluru")).toBe(false);
+  });
+  it("counts a job in a listed city as an India job even when the country is not named", () => {
+    expect(isIndia("Surat")).toBe(true);
+  });
+});
+
+describe("minYearsAsked", () => {
+  it("reads the lowest number of years a job asks for", () => {
+    expect(minYearsAsked("3+ years of development experience; 2+ years of design")).toBe(2);
+    expect(minYearsAsked("0-2 years of experience")).toBe(0);
+    expect(minYearsAsked("Bachelor's degree in computer science")).toBeNull();
   });
 });
 
